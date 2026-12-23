@@ -1,0 +1,10 @@
+{
+    "require": {
+        "eftec/bladeone": "^5.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.5"
+        }
+    }
+}

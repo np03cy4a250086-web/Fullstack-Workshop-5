@@ -1,6 +1,7 @@
 <?php
-require 'auth_check.php'; 
+require 'auth_check.php';
 require 'connect.php';
+require 'blade.php';
 
 $errors = [];
 $title = '';
@@ -76,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO Course (Title, Description, Image, AltText, Length, CategoryID) 
+                'INSERT INTO Course (Title, Description, Image, AltText, Length, CategoryID)
                  VALUES (:title, :description, :image, :alttext, :length, :categoryid)'
             );
             $stmt->execute([
@@ -98,85 +99,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Course - LearnNest</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .form-container { max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 11px; border: 1px solid #e2ebe6; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; }
-        .errors { background: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin-bottom: 20px; list-style-position: inside; }
-        .back-link { display: inline-block; margin-bottom: 20px; color: #21856b; font-weight: bold; }
-    </style>
-</head>
-<body>
-    <header>
-        <div class="logo">LearnNest</div>
-        <nav>
-            <a href="index.php">Home</a>
-            <a href="add.php">Add Course</a>
-            <a href="logout.php">Logout</a>
-        </nav>
-    </header>
 
-    <div class="form-container">
-        <a href="index.php" class="back-link">← Back to Courses</a>
-        <h2>Add New Course</h2>
-
-        <?php if ($errors): ?>
-            <ul class="errors">
-            <?php foreach ($errors as $error): ?>
-                <li><?= htmlspecialchars($error) ?></li>
-            <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-
-        <form method="post" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="title">Course Title</label>
-                <input type="text" id="title" name="title" value="<?= htmlspecialchars($title) ?>" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="description">Description</label>
-                <textarea id="description" name="description" rows="4"><?= htmlspecialchars($description) ?></textarea>
-            </div>
-
-            <div class="form-group">
-                <label for="categoryid">Category</label>
-                <select id="categoryid" name="categoryid" required>
-                    <option value="">-- Select Category --</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat['CategoryID'] ?>" <?= $categoryid == $cat['CategoryID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($cat['CategoryName']) ?> (<?= htmlspecialchars($cat['Level']) ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="length">Length (in weeks)</label>
-                <input type="number" id="length" name="length" value="<?= htmlspecialchars($length) ?>" required>
-            </div>
-
-            <div class="form-group">
-                <label for="alttext">Image Alt Text</label>
-                <input type="text" id="alttext" name="alttext" value="<?= htmlspecialchars($alttext) ?>">
-            </div>
-
-            <div class="form-group">
-                <label for="file">Image (JPG, PNG or WEBP, maximum 2 MB)</label>
-                <input type="file" id="file" name="file" accept="image/jpeg,image/png,image/webp">
-            </div>
-
-            <button type="submit" class="main-button">Add Course</button>
-        </form>
-    </div>
-</body>
-</html>
+echo $blade->run('add', [
+    'errors' => $errors,
+    'title' => $title,
+    'description' => $description,
+    'alttext' => $alttext,
+    'length' => $length,
+    'categoryid' => $categoryid,
+    'categories' => $categories,
+]);
